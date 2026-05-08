@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Módulo: Análisis del Discurso · Comunicación Estratégica</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%231e3a8a'/%3E%3Cpath fill='%2300ff9d' d='M50 25 L65 45 L55 45 L55 65 L45 65 L45 45 L35 45 Z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eef2ff;
+            color: #0b1e33;
+            line-height: 1.5;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .sidebar,
+        body.dark-mode .content-area,
+        body.dark-mode .intro-block,
+        body.dark-mode .header {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        body.dark-mode .tree .tema-item:hover {
+            background: #334155;
+        }
+        body.dark-mode .tree summary {
+            color: #60a5fa;
+        }
+        body.dark-mode .modal-content {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f2b4b, #1e4b6a, #00b4d8);
+            border-radius: 2rem 2rem 1rem 1rem;
+            padding: 2rem 2rem 1.5rem;
+            margin-bottom: 2.5rem;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #a0f0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .nav button {
+            color: #fff;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav button:hover {
+            background: white;
+            color: #0f2b4b;
+        }
+        .intro-block {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #c7d2fe;
+        }
+        .main-layout {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            height: fit-content;
+        }
+        .content-area {
+            flex: 1;
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+        .tree {
+            list-style: none;
+            padding-left: 0;
+        }
+        .tree details {
+            margin-left: 0.5rem;
+        }
+        .tree summary {
+            font-weight: 600;
+            color: #1e4b6a;
+            cursor: pointer;
+            padding: 0.3rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .tree .tema-item {
+            padding-left: 1.8rem;
+            margin: 0.3rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .tree .tema-item.completado {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        .tree .tema-item:hover {
+            background: #eef2ff;
+            border-radius: 1rem;
+        }
+        .completado-badge {
+            color: #10b981;
+        }
+        .btn-completar {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 1.5rem;
+        }
+        .arbol-resumen {
+            background: #f0f9f4;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 1rem 0;
+        }
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 1.5rem;
+            background: #1e4b6a;
+            color: white;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+        }
+        .toast-success {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 2rem;
+            max-width: 90%;
+            width: 500px;
+            padding: 2rem;
+            position: relative;
+            text-align: center;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 100%;
+            }
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        .credits-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+        .credits-text strong {
+            color: #1e4b6a;
+        }
+        body.dark-mode .credits-text strong {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+<div class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'});"><i class="fas fa-arrow-up"></i></div>
+<div class="container">
+    <header class="header">
+        <div class="logo">
+            <h1>📢 Análisis del Discurso<br><span style="font-size:1rem;">Comunicación Estratégica · Era Digital</span></h1>
+        </div>
+        <nav class="nav">
+            <button id="darkModeToggle"><i class="fas fa-moon"></i> Modo oscuro</button>
+            <button id="resetProgressBtn"><i class="fas fa-undo-alt"></i> Reiniciar progreso</button>
+            <button id="creditsBtn"><i class="fas fa-star"></i> Créditos</button>
+        </nav>
+    </header>
+
+    <div class="intro-block">
+        <h2><i class="fas fa-brain"></i> Módulo: "Deconstrucción del Mensaje: Lógicas de Manipulación y Contranarrativas en la Era Digital"</h2>
+        <p><strong>Justificación:</strong> En un contexto de saturación informativa y guerra cognitiva, la capacidad de analizar críticamente un mensaje se ha convertido en una competencia fundamental. Este módulo no solo busca identificar la "mentira", sino desentrañar las estructuras lógicas, temporales y semióticas que dotan de verosimilitud a los relatos falsos. Se abordará cómo las campañas de posicionamiento global utilizan técnicas de manipulación para incidir en la percepción pública, y se dotará al estudiante de herramientas para construir comunicaciones contra-hegemónicas.</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="sidebar">
+            <h3><i class="fas fa-sitemap"></i> Índice del módulo</h3>
+            <div id="arbolNavegacion"></div>
+        </div>
+        <div class="content-area">
+            <div id="contenidoTema"></div>
+            <button id="btnCompletarTema" class="btn-completar" style="display: none;">✓ Marcar como completado</button>
+        </div>
+    </div>
+    <div class="footer-note">
+        ⚡ Curso diseñado para la nueva generación de analistas · Restauración de la conciencia crítica<br>
+        <span style="font-size:0.8rem;">Inspirado por <strong>Néstor Perlaza</strong> · Desarrollo técnico por <strong>Gerard Sieveres</strong></span>
+    </div>
+</div>
+
+<!-- Modal de créditos -->
+<div id="creditsModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" id="closeModalBtn">&times;</span>
+        <i class="fas fa-trophy" style="font-size: 3rem; color: #1e4b6a;"></i>
+        <h2>Autoría y desarrollo</h2>
+        <div class="credits-text">
+            <p><strong>📚 Contenido inspirado por:</strong><br>
+            Néstor Perlaza<br>
+            Analista del mensaje y la comunicación en Venezuela.<br>
+            Su arduo y completo trabajo ha sido la base fundamental de este módulo.</p>
+            <p><strong>💻 Desarrollo técnico y modelo de aprendizaje:</strong><br>
+            Gerard Sieveres<br>
+            Experto en modelos de aprendizaje y tecnología social.<br>
+            Implementación web, diseño interactivo y sistema de progreso.</p>
+            <p><strong>🎯 Propósito:</strong><br>
+            Formar analistas capaces de navegar y combatir la ecología actual de la información, contribuyendo a la restauración de la Revolución bolivariana desde sus bases.</p>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast-success" style="display: none;"><i class="fas fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+<script>
+    // ========== ESTRUCTURA COMPLETA DEL CURSO ==========
+    const estructuraCurso = {
+        "trayectos": [
+            {
+                "titulo": "Análisis del Discurso y Comunicación Estratégica",
+                "semestres": [
+                    {
+                        "titulo": "Módulo único",
+                        "clases": [
+                            {
+                                "id": "clase_principal",
+                                "titulo": "Deconstrucción del Mensaje",
+                                "descripcion": "Lógicas de manipulación y contranarrativas en la era digital.",
+                                "temas": [
+                                    {
+                                        "id": "t1",
+                                        "titulo": "Tema 1: Ontología del Mensaje · Más Allá de la Información",
+                                        "contenido": {
+                                            "texto": "<strong>Objetivo:</strong> Comprender que el mensaje no es un simple vehículo de datos, sino un constructo de poder que opera en dimensiones lógicas, emocionales e ideológicas.\n\n<strong>Contenido:</strong>\n• <strong>Implicación Lógica y Falacia Narrativa:</strong> Análisis profundo de cómo se construyen relatos con apariencia de verdad. No se trata solo de lo que se dice, sino de lo que se implica. Casos donde la estructura lógica (premisa-conclusión) es sólida, pero las premisas son falsas o están sesgadas.\n• <strong>El Rumor como Estructura:</strong> Transmisión de información no verificada que adquiere estatus de verdad por repetición y anclaje en deseos o miedos colectivos.\n• <strong>El Frame (Encuadre):</strong> Selección de aspectos de una realidad para hacerlos salientes, definiendo el problema, la interpretación moral y la posible solución.\n\n<strong>Técnica de manipulación asociada:</strong> Amplificación selectiva – tomar un hecho menor y, mediante repetición y encuadre, convertirlo en el eje central de una narrativa global."
+                                        },
+                                        "consideraciones": [
+                                            "El mensaje tiene poder por sí mismo, independientemente de su veracidad objetiva.",
+                                            "Los frames condicionan la interpretación colectiva.",
+                                            "La repetición convierte el rumor en “verdad” social."
+                                        ],
+                                        "resumenArbol": "ONTOLOGÍA DEL MENSAJE\n├── Dimensiones: lógica, emocional, ideológica\n├── Falacia narrativa\n├── Rumor → verdad por repetición\n└── Frame: selección + saliencia"
+                                    },
+                                    {
+                                        "id": "t2",
+                                        "titulo": "Tema 2: Cronopolítica del Mensaje · Atemporalidad y Descontextualización",
+                                        "contenido": {
+                                            "texto": "<strong>Objetivo:</strong> Analizar cómo la manipulación del tiempo y el espacio en el relato distorsiona la comprensión de los hechos presentes.\n\n<strong>Contenido:</strong>\n• <strong>Presente Continuo Falso:</strong> Mecanismos por los cuales eventos del pasado son extraídos de su contexto histórico y re-presentados como sucesos actuales para generar indignación o pánico inmediato.\n• <strong>Geografía Simbólica:</strong> Trasladar un hecho ocurrido en un lugar a otro contexto geopolítico para activar memorias locales o conflictos preexistentes. (Ej: imágenes de un conflicto usadas para ilustrar otro).\n• <strong>Profecías Autocumplidas:</strong> La difusión masiva de un posible evento futuro contribuye a crear las condiciones para que ocurra.\n\n<strong>Técnica asociada:</strong> Viralización de fósiles mediáticos – usar contenido antiguo como “prueba” irrefutable de una narrativa actual, aprovechando la velocidad de las redes."
+                                        },
+                                        "consideraciones": [
+                                            "La descontextualización temporal es una de las herramientas más efectivas de la posverdad.",
+                                            "Los fósiles mediáticos circulan cíclicamente."
+                                        ],
+                                        "resumenArbol": "CRONOPOLÍTICA\n├── Presente continuo falso\n├── Geografía simbólica\n├── Profecía autocumplida\n└── Viralización de fósiles"
+                                    },
+                                    {
+                                        "id": "t3",
+                                        "titulo": "Tema 3: Semiótica de la Manipulación · Yuxtaposición, Montaje y Percepción",
+                                        "contenido": {
+                                            "texto": "<strong>Objetivo:</strong> Desarrollar una mirada crítica sobre el lenguaje visual y audiovisual como constructor de realidades paralelas.\n\n<strong>Contenido:</strong>\n• <strong>Yuxtaposición Forzada (Efecto Kuleshov aplicado a la propaganda):</strong> Cómo el cerebro establece relaciones causales entre imágenes contiguas aunque no tengan relación directa. Uso de color, textura y composición para asociar conceptos.\n• <strong>Deepfakes y Sincronía Labial:</strong> Manipulación no solo de la imagen, sino del acto de habla; creación de videos hiperrealistas donde una persona dice algo que jamás dijo.\n• <strong>El Audio como Anclaje:</strong> Un audio fuera de contexto o manipulado puede “certificar” una imagen falsa, actuando como anclaje semántico.\n\n<strong>Técnica asociada:</strong> Montaje de atribución – combinar elementos visuales de distintas fuentes para atribuir a un sujeto una acción o intención que no le pertenece."
+                                        },
+                                        "consideraciones": [
+                                            "El cerebro humano es inherentemente vulnerable a la yuxtaposición causal.",
+                                            "La posverdad se construye también con imágenes, no solo con textos."
+                                        ],
+                                        "resumenArbol": "SEMIÓTICA\n├── Yuxtaposición forzada (Kuleshov)\n├── Deepfakes\n├── Audio anclaje\n└── Montaje de atribución"
+                                    },
+                                    {
+                                        "id": "t4",
+                                        "titulo": "Tema 4: Arquitectura de Campañas Globales · Posicionamiento, Bots y Contranarrativas",
+                                        "contenido": {
+                                            "texto": "<strong>Objetivo:</strong> Mapear el ecosistema de difusión y las estrategias para posicionar un relato falso a escala global, así como las herramientas para su deconstrucción.\n\n<strong>Contenido:</strong>\n• <strong>Astroturfing 2.0:</strong> Creación de movimientos de base falsos mediante bots, trolls y cuentas automatizadas para fabricar consenso social.\n• <strong>El Hilo Conductor Transmedia:</strong> Una misma narrativa se adapta a diferentes plataformas (Twitter, TikTok, Telegram, medios tradicionales) para parecer orgánica.\n• <strong>Prebunking (vacunación):</strong> Exposición proactiva a dosis debilitadas de argumentos manipuladores para generar inmunidad cognitiva.\n• <strong>Deconstrucción y Contranarrativa:</strong> Taller práctico de análisis de casos reales, identificando técnicas y diseñando comunicación que desmonte el relato falso.\n\n<strong>Técnica asociada:</strong> Sobrecarga informativa y agotamiento cognitivo – generar tal cantidad de información contradictoria que la audiencia renuncie a buscar la verdad."
+                                        },
+                                        "consideraciones": [
+                                            "La batalla cultural se libra en el ecosistema digital.",
+                                            "La mejor defensa es la alfabetización mediática proactiva (prebunking)."
+                                        ],
+                                        "resumenArbol": "ARQUITECTURA GLOBAL\n├── Astroturfing 2.0 (bots + trolls)\n├── Narrativa transmedia\n├── Prebunking (vacunación)\n├── Contranarrativa\n└── Sobrecarga cognitiva"
+                                    },
+                                    {
+                                        "id": "t5",
+                                        "titulo": "Metodología de Evaluación (para concurso académico)",
+                                        "contenido": {
+                                            "texto": "<strong>Ensayo Analítico (40%):</strong> Seleccionar una campaña de posicionamiento global reciente (conflictos bélicos, crisis sanitarias, procesos electorales) y aplicar las herramientas de los temas 1, 2 y 3 para diseccionar su estrategia de manipulación.\n\n<strong>Proyecto de Contranarrativa (40%):</strong> En grupos, diseñar una campaña de comunicación (piezas gráficas, guiones para redes, estrategia de difusión) cuyo objetivo sea desmontar una noticia falsa de alto impacto, aplicando los principios del Tema 4.\n\n<strong>Foro-Debate (20%):</strong> Participación activa en foros de discusión analizando en tiempo real piezas virales, aplicando la terminología y los conceptos del módulo."
+                                        },
+                                        "consideraciones": [
+                                            "La evaluación es procesual y aplicada.",
+                                            "Se valorará la capacidad de deconstruir relatos hegemónicos."
+                                        ],
+                                        "resumenArbol": "EVALUACIÓN\n├── Ensayo analítico (40%)\n├── Proyecto contranarrativa (40%)\n└── Foro-debate (20%)"
+                                    },
+                                    {
+                                        "id": "t6",
+                                        "titulo": "Referencias Clave para el PNF",
+                                        "contenido": {
+                                            "texto": "• Van Dijk, T. A. (2016). <em>Discurso y poder</em>.\n• Lakoff, G. (2007). <em>No pienses en un elefante: lenguaje y debate político</em>.\n• Barthes, R. (1990). <em>La aventura semiológica</em>.\n• Zuboff, S. (2020). <em>La era del capitalismo de la vigilancia</em>.\n• Harari, Y. N. (2018). <em>21 lecciones para el siglo XXI</em> (Capítulos sobre posverdad y comunidades).\n• Informes del Reuters Institute for the Study of Journalism sobre tendencias de desinformación."
+                                        },
+                                        "consideraciones": [
+                                            "Se recomienda la lectura de al menos tres referencias durante el módulo.",
+                                            "Los informes del Reuters Institute se actualizan anualmente."
+                                        ],
+                                        "resumenArbol": "REFERENCIAS\n├── Van Dijk (discurso/poder)\n├── Lakoff (encuadre político)\n├── Barthes (semiótica)\n├── Zuboff (capitalismo vigilancia)\n├── Harari (posverdad)\n└── Reuters Institute"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    };
+
+    // ========== LÓGICA DE PROGRESO (localStorage) ==========
+    let progresoUsuario = {};
+    let temaSeleccionado = null;
+
+    function mostrarToast(mensaje) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').innerText = mensaje;
+        toast.style.display = 'flex';
+        setTimeout(() => toast.style.display = 'none', 3000);
+    }
+
+    function guardarProgreso() {
+        localStorage.setItem('progreso_curso_mensaje', JSON.stringify(progresoUsuario));
+    }
+
+    function cargarProgreso() {
+        const guardado = localStorage.getItem('progreso_curso_mensaje');
+        if (guardado) progresoUsuario = JSON.parse(guardado);
+    }
+
+    function marcarTemaCompletado(tema) {
+        if (progresoUsuario[tema.id]) {
+            mostrarToast('Ya marcaste este tema como completado');
+            return;
+        }
+        progresoUsuario[tema.id] = true;
+        guardarProgreso();
+        mostrarToast(`✅ "${tema.titulo}" completado`);
+        const li = document.querySelector(`.tema-item[data-id="${tema.id}"]`);
+        if (li) {
+            li.querySelector('i').className = 'fas fa-check-circle completado-badge';
+            li.classList.add('completado');
+        }
+        document.getElementById('btnCompletarTema').style.display = 'none';
+    }
+
+    function construirArbol() {
+        const contenedor = document.getElementById('arbolNavegacion');
+        contenedor.innerHTML = '';
+        const trayecto = estructuraCurso.trayectos[0];
+        const ulGlobal = document.createElement('ul');
+        ulGlobal.className = 'tree';
+        trayecto.semestres.forEach(semestre => {
+            const liSem = document.createElement('li');
+            const detailsSem = document.createElement('details');
+            detailsSem.open = true;
+            const summarySem = document.createElement('summary');
+            summarySem.innerHTML = `<i class="fas fa-layer-group"></i> ${semestre.titulo}`;
+            detailsSem.appendChild(summarySem);
+            const ulClases = document.createElement('ul');
+            semestre.clases.forEach(clase => {
+                const liClase = document.createElement('li');
+                const detailsClase = document.createElement('details');
+                detailsClase.open = true;
+                const summaryClase = document.createElement('summary');
+                summaryClase.innerHTML = `<i class="fas fa-chalkboard"></i> ${clase.titulo}`;
+                detailsClase.appendChild(summaryClase);
+                const ulTemas = document.createElement('ul');
+                clase.temas.forEach(tema => {
+                    const liTema = document.createElement('li');
+                    liTema.className = 'tema-item';
+                    liTema.setAttribute('data-id', tema.id);
+                    const icon = document.createElement('i');
+                    icon.className = progresoUsuario[tema.id] ? 'fas fa-check-circle completado-badge' : 'far fa-circle';
+                    const span = document.createElement('span');
+                    span.textContent = tema.titulo;
+                    liTema.appendChild(icon);
+                    liTema.appendChild(span);
+                    liTema.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        mostrarTema(tema, clase, semestre);
+                    });
+                    ulTemas.appendChild(liTema);
+                });
+                detailsClase.appendChild(ulTemas);
+                liClase.appendChild(detailsClase);
+                ulClases.appendChild(liClase);
+            });
+            detailsSem.appendChild(ulClases);
+            liSem.appendChild(detailsSem);
+            ulGlobal.appendChild(liSem);
+        });
+        contenedor.appendChild(ulGlobal);
+    }
+
+    function mostrarTema(tema, clase, semestre) {
+        temaSeleccionado = tema;
+        const container = document.getElementById('contenidoTema');
+        let html = `<h2>${tema.titulo}</h2>`;
+        if (clase.descripcion) html += `<p><em>📖 ${clase.descripcion}</em></p>`;
+        html += `<div>${tema.contenido.texto.replace(/\n/g, '<br>')}</div>`;
+        if (tema.consideraciones && tema.consideraciones.length) {
+            html += `<h3>📌 Puntos clave</h3><ul>${tema.consideraciones.map(c => `<li>${c}</li>`).join('')}</ul>`;
+        }
+        if (tema.resumenArbol) {
+            html += `<div class="arbol-resumen"><pre>${tema.resumenArbol}</pre></div>`;
+        }
+        container.innerHTML = html;
+        const btn = document.getElementById('btnCompletarTema');
+        if (progresoUsuario[tema.id]) {
+            btn.style.display = 'none';
+        } else {
+            btn.style.display = 'block';
+            btn.onclick = () => marcarTemaCompletado(tema);
+        }
+    }
+
+    function resetProgreso() {
+        if (confirm('¿Borrar todo tu progreso? Los temas volverán a aparecer como no completados.')) {
+            progresoUsuario = {};
+            guardarProgreso();
+            construirArbol();
+            const primerTema = estructuraCurso.trayectos[0].semestres[0].clases[0].temas[0];
+            mostrarTema(primerTema, estructuraCurso.trayectos[0].semestres[0].clases[0], estructuraCurso.trayectos[0].semestres[0]);
+            mostrarToast('Progreso reiniciado');
+        }
+    }
+
+    function initDarkMode() {
+        const dark = localStorage.getItem('darkModeMensaje') === 'true';
+        if (dark) document.body.classList.add('dark-mode');
+        const btn = document.getElementById('darkModeToggle');
+        btn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkModeMensaje', isDark);
+            btn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Modo claro' : '<i class="fas fa-moon"></i> Modo oscuro';
+        });
+        btn.innerHTML = dark ? '<i class="fas fa-sun"></i> Modo claro' : '<i class="fas fa-moon"></i> Modo oscuro';
+    }
+
+    // Modal de créditos
+    function initCreditsModal() {
+        const modal = document.getElementById('creditsModal');
+        const btn = document.getElementById('creditsBtn');
+        const span = document.getElementById('closeModalBtn');
+        btn.onclick = () => modal.classList.add('active');
+        span.onclick = () => modal.classList.remove('active');
+        window.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initDarkMode();
+        initCreditsModal();
+        cargarProgreso();
+        construirArbol();
+        const primeraClase = estructuraCurso.trayectos[0].semestres[0].clases[0];
+        const primerTema = primeraClase.temas[0];
+        mostrarTema(primerTema, primeraClase, estructuraCurso.trayectos[0].semestres[0]);
+        document.getElementById('resetProgressBtn').addEventListener('click', resetProgreso);
+    });
+</script>
+</body>
+</html>
